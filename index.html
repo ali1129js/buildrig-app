@@ -3,7 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="BuildRig is a free PC build cost planner. Add parts, see your running total, and save builds in your browser." />
+    <meta
+      name="description"
+      content="BuildRig is a free PC build cost planner. Add parts, see your running total, and save builds in your browser."
+    />
     <title>BuildRig | PC build cost planner</title>
     <script>
       // Apply the saved or system theme and motion before first paint to avoid a flash.
@@ -31,10 +34,39 @@
       <aside class="sidebar">
         <div class="brand">
           <svg viewBox="0 0 48 48" fill="none" role="img" aria-label="BuildRig logo">
-            <rect x="5" y="10" width="18" height="12" rx="2.5" stroke="currentColor" stroke-width="3" />
-            <rect x="25" y="10" width="18" height="28" rx="2.5" stroke="currentColor" stroke-width="3" />
-            <rect x="5" y="26" width="18" height="12" rx="2.5" stroke="currentColor" stroke-width="3" />
-            <path d="M31 16h6M31 22h6M31 28h6" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+            <rect
+              x="5"
+              y="10"
+              width="18"
+              height="12"
+              rx="2.5"
+              stroke="currentColor"
+              stroke-width="3"
+            />
+            <rect
+              x="25"
+              y="10"
+              width="18"
+              height="28"
+              rx="2.5"
+              stroke="currentColor"
+              stroke-width="3"
+            />
+            <rect
+              x="5"
+              y="26"
+              width="18"
+              height="12"
+              rx="2.5"
+              stroke="currentColor"
+              stroke-width="3"
+            />
+            <path
+              d="M31 16h6M31 22h6M31 28h6"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
           </svg>
           <div>
             <h1>BuildRig</h1>
@@ -50,7 +82,10 @@
         <div class="topbar">
           <div class="hero">
             <h2>Calculate the full cost of your PC build</h2>
-            <p>Pick a part, enter its model and price, and your total updates right away. Save builds to compare them later. Everything stays in your browser.</p>
+            <p>
+              Pick a part, enter its model and price, and your total updates right away. Save builds
+              to compare them later. Everything stays in your browser.
+            </p>
           </div>
           <div class="actions">
             <label class="theme-picker" for="themeSelect">
@@ -61,7 +96,13 @@
                 <option value="midnight">Midnight</option>
               </select>
             </label>
-            <button type="button" class="motion-toggle" id="motionToggle" aria-label="Animated motion" aria-pressed="false">
+            <button
+              type="button"
+              class="motion-toggle"
+              id="motionToggle"
+              aria-label="Animated motion"
+              aria-pressed="false"
+            >
               <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
                 <path d="M6 4.2v11.6L16.2 10 6 4.2z" fill="currentColor" />
               </svg>
@@ -74,7 +115,9 @@
           <div class="section-title">
             <div>
               <h3 id="examplesTitle">Load example build</h3>
-              <p class="muted">Start from a ready-made build for a specific purpose. <span id="priceNote"></span></p>
+              <p class="muted">
+                Start from a ready-made build for a specific purpose. <span id="priceNote"></span>
+              </p>
             </div>
           </div>
           <div class="examples-controls">
@@ -82,7 +125,9 @@
               <label for="presetSelect">Example build</label>
               <select id="presetSelect"></select>
             </div>
-            <button class="btn btn-primary" type="button" id="loadPresetBtn" disabled>Load into calculator</button>
+            <button class="btn btn-primary" type="button" id="loadPresetBtn" disabled>
+              Load into calculator
+            </button>
           </div>
           <div class="preset-info" id="presetInfo"></div>
         </section>
@@ -92,7 +137,9 @@
             <div class="section-title">
               <div>
                 <h3 id="formTitle">Add or update a component</h3>
-                <p class="muted">Choose a part, then enter its model and price. Leave both empty to clear the part.</p>
+                <p class="muted">
+                  Choose a part, then enter its model and price. Leave both empty to clear the part.
+                </p>
               </div>
             </div>
 
@@ -103,11 +150,24 @@
               </div>
               <div class="field">
                 <label for="modelInput">Model name</label>
-                <input id="modelInput" type="text" placeholder="e.g. Ryzen 7 7800X3D" maxlength="60" autocomplete="off" />
+                <input
+                  id="modelInput"
+                  type="text"
+                  placeholder="e.g. Ryzen 7 7800X3D"
+                  maxlength="60"
+                  autocomplete="off"
+                />
               </div>
               <div class="field">
                 <label for="priceInput">Price in euros</label>
-                <input id="priceInput" type="text" inputmode="decimal" placeholder="e.g. 349,99" autocomplete="off" aria-describedby="priceError" />
+                <input
+                  id="priceInput"
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="e.g. 349,99"
+                  autocomplete="off"
+                  aria-describedby="priceError"
+                />
                 <p class="field-error" id="priceError" role="alert"></p>
               </div>
               <div class="toolbar">
@@ -154,7 +214,9 @@
 
             <div class="table-wrap" role="region" aria-label="Build table, scrollable" tabindex="0">
               <table role="table">
-                <caption class="visually-hidden">PC build parts with model and price</caption>
+                <caption class="visually-hidden">
+                  PC build parts with model and price
+                </caption>
                 <thead role="rowgroup">
                   <tr role="row">
                     <th scope="col" role="columnheader">Component</th>
@@ -165,20 +227,33 @@
                 <tbody id="partsTableBody" role="rowgroup"></tbody>
               </table>
             </div>
-            <p class="footer-note">Tip: use Extra 1 and Extra 2 for a keyboard, fans, accessories, or shipping.</p>
+            <p class="footer-note">
+              Tip: use Extra 1 and Extra 2 for a keyboard, fans, accessories, or shipping.
+            </p>
           </section>
 
           <section class="panel saved-panel" aria-labelledby="savedBuildsTitle">
             <div class="section-title">
               <div>
                 <h3 id="savedBuildsTitle">Saved builds</h3>
-                <p class="muted">Builds are saved in this browser's local storage and are still here after a refresh.</p>
+                <p class="muted">
+                  Builds are saved in this browser's local storage and are still here after a
+                  refresh.
+                </p>
               </div>
-              <button class="btn btn-ghost" type="button" id="clearSavedBtn">Clear saved builds</button>
+              <button class="btn btn-ghost" type="button" id="clearSavedBtn">
+                Clear saved builds
+              </button>
             </div>
             <div class="field save-name">
               <label for="buildNameInput">Name for the next saved build (optional)</label>
-              <input id="buildNameInput" type="text" maxlength="40" placeholder="Default: Build 1" autocomplete="off" />
+              <input
+                id="buildNameInput"
+                type="text"
+                maxlength="40"
+                placeholder="Default: Build 1"
+                autocomplete="off"
+              />
             </div>
             <div class="toolbar save-row">
               <button class="btn btn-secondary" type="button" id="saveBtn">Save build</button>

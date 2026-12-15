@@ -53,7 +53,7 @@ export function summarize(build: Build): Summary {
     filled,
     remaining: PARTS.length - filled,
     totalCents: total,
-    averageCents: filled === 0 ? 0 : Math.round(total / filled)
+    averageCents: filled === 0 ? 0 : Math.round(total / filled),
   };
 }
 

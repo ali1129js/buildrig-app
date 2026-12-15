@@ -9,11 +9,14 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
     "jsdom": "^26.1.0",
+    "prettier": "^3.10.3",
     "typescript": "^5.9.0",
     "vite": "^7.0.0",
     "vitest": "^4.1.12"

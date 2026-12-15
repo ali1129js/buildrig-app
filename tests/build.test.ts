@@ -12,7 +12,12 @@ describe("isFilled", () => {
 
 describe("summarize", () => {
   it("handles an empty build", () => {
-    expect(summarize(emptyBuild())).toEqual({ filled: 0, remaining: 12, totalCents: 0, averageCents: 0 });
+    expect(summarize(emptyBuild())).toEqual({
+      filled: 0,
+      remaining: 12,
+      totalCents: 0,
+      averageCents: 0,
+    });
   });
 
   it("sums cents and averages over filled parts", () => {

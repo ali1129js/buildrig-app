@@ -1,19 +1,8 @@
 import "./styles/themes.css";
 import "./styles/app.css";
-import {
-  cloneBuild,
-  emptyBuild,
-  filledParts,
-  summarize,
-  type Build,
-} from "./lib/build";
+import { cloneBuild, emptyBuild, filledParts, summarize, type Build } from "./lib/build";
 import { centsToInputValue, formatCents, parsePriceToCents } from "./lib/money";
-import {
-  isPartName,
-  MODEL_MAX_LENGTH,
-  PARTS,
-  type PartName,
-} from "./lib/parts";
+import { isPartName, MODEL_MAX_LENGTH, PARTS, type PartName } from "./lib/parts";
 import {
   addBuild,
   clearBuilds,
@@ -31,23 +20,12 @@ import {
   type SavedState,
   type Theme,
 } from "./lib/storage";
-import {
-  getPreset,
-  PRESETS,
-  PRICE_NOTE,
-  presetToBuild,
-  presetTotalCents,
-} from "./lib/presets";
+import { getPreset, PRESETS, PRICE_NOTE, presetToBuild, presetTotalCents } from "./lib/presets";
 import { applyImport, exportFilename, serializeExport } from "./lib/transfer";
 import { confirmAction } from "./ui/confirm";
 import { byId, el } from "./ui/dom";
 import { renderPresetInfo, renderRumours } from "./ui/examples";
-import {
-  renderCompare,
-  renderNav,
-  renderSavedBuilds,
-  renderTable,
-} from "./ui/render";
+import { renderCompare, renderNav, renderSavedBuilds, renderTable } from "./ui/render";
 
 /** Storage can throw just by being accessed (blocked cookies), so resolve it defensively. */
 function getStorage(): Storage | null {
@@ -212,22 +190,18 @@ byId("buildForm", HTMLFormElement).addEventListener("submit", (event) => {
   const rawPrice = priceInput.value.trim();
   const priceCents = rawPrice === "" ? 0 : parsePriceToCents(rawPrice);
   if (priceCents === null) {
-    priceError.textContent =
-      "Enter a price like 349,99 or 349.99 (up to 9999999,99).";
+    priceError.textContent = "Enter a price like 349,99 or 349.99 (up to 9999999,99).";
     priceInput.setAttribute("aria-invalid", "true");
     priceInput.focus();
     return;
   }
   build = { ...build, [part]: { model, priceCents } };
   selectPart(part, false);
-  say(
-    model === "" && priceCents === 0 ? `Cleared ${part}.` : `Updated ${part}.`,
-  );
+  say(model === "" && priceCents === 0 ? `Cleared ${part}.` : `Updated ${part}.`);
 });
 
 componentSelect.addEventListener("change", () => {
-  if (isPartName(componentSelect.value))
-    selectPart(componentSelect.value, false);
+  if (isPartName(componentSelect.value)) selectPart(componentSelect.value, false);
 });
 
 function showPresetInfo(): void {
@@ -260,8 +234,7 @@ byId("resetBtn", HTMLButtonElement).addEventListener("click", async () => {
   if (filledParts(build).length > 0) {
     const ok = await confirmAction({
       title: "Reset the current build?",
-      message:
-        "All parts you have entered will be cleared. Saved builds are not affected.",
+      message: "All parts you have entered will be cleared. Saved builds are not affected.",
       confirmLabel: "Reset build",
     });
     if (!ok) return;
@@ -303,10 +276,7 @@ byId("clearSavedBtn", HTMLButtonElement).addEventListener("click", async () => {
     confirmLabel: "Clear all",
   });
   if (!ok) return;
-  persist(
-    clearBuilds(saved),
-    "All saved builds were cleared from local storage.",
-  );
+  persist(clearBuilds(saved), "All saved builds were cleared from local storage.");
 });
 
 function downloadJson(filename: string, contents: string): void {
@@ -346,8 +316,7 @@ importFile.addEventListener("change", async () => {
 
 function applyTheme(theme: Theme): void {
   document.documentElement.setAttribute("data-theme", theme);
-  document.documentElement.style.colorScheme =
-    theme === "khaki" ? "light" : "dark";
+  document.documentElement.style.colorScheme = theme === "khaki" ? "light" : "dark";
   themeSelect.value = theme;
 }
 
@@ -356,10 +325,7 @@ function applyMotion(motion: Motion): void {
   const effective = effectiveMotion(motion, reduced);
   document.documentElement.dataset.motion = effective;
   motionToggle.disabled = reduced;
-  motionToggle.setAttribute(
-    "aria-pressed",
-    effective === "animated" ? "true" : "false",
-  );
+  motionToggle.setAttribute("aria-pressed", effective === "animated" ? "true" : "false");
   motionToggle.setAttribute(
     "aria-label",
     reduced ? "Animated motion (reduced motion is on)" : "Animated motion",
@@ -388,22 +354,12 @@ motionToggle.addEventListener("click", () => {
 presetSelect.append(el("option", { value: "" }, "Choose an example..."));
 for (const preset of PRESETS)
   presetSelect.append(
-    el(
-      "option",
-      { value: preset.id },
-      `${preset.name} (${formatCents(presetTotalCents(preset))})`,
-    ),
+    el("option", { value: preset.id }, `${preset.name} (${formatCents(presetTotalCents(preset))})`),
   );
 showPresetInfo();
-renderRumours(
-  byId("rumourNote", HTMLElement),
-  byId("rumoursList", HTMLElement),
-);
-for (const part of PARTS)
-  componentSelect.append(el("option", { value: part }, part));
-applyTheme(
-  loadTheme(storage, window.matchMedia("(prefers-color-scheme: dark)").matches),
-);
+renderRumours(byId("rumourNote", HTMLElement), byId("rumoursList", HTMLElement));
+for (const part of PARTS) componentSelect.append(el("option", { value: part }, part));
+applyTheme(loadTheme(storage, window.matchMedia("(prefers-color-scheme: dark)").matches));
 applyMotion(motionPref);
 selectPart("CPU", false);
 renderSaved();

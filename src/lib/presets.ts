@@ -36,7 +36,10 @@ export const PRESETS: readonly Preset[] = [
     name: "4K gaming, high end",
     purpose: "High-end gaming at 4K",
     why: "X3D CPU for the best gaming frame rates, an RTX 5080 for 4K, and a 4K OLED monitor to match. Built on AM5, which keeps CPU upgrades possible.",
-    notes: ["The 5080 price differs a lot between shops and has been rising, so check it before buying.", "A second SSD is optional and left empty."],
+    notes: [
+      "The 5080 price differs a lot between shops and has been rising, so check it before buying.",
+      "A second SSD is optional and left empty.",
+    ],
     parts: {
       CPU: part("AMD Ryzen 7 9850X3D", 39890),
       Motherboard: part("MSI MAG B850 Tomahawk WiFi", 23669),
@@ -48,8 +51,8 @@ export const PRESETS: readonly Preset[] = [
       Cooling: part("Arctic Liquid Freezer III Pro 360", 6290),
       Monitor: part("Gigabyte MO27U2 27in 4K 240Hz QD-OLED", 54900),
       "Extra 1": part("Logitech G Pro X TKL Rapid keyboard", 11300),
-      "Extra 2": part("Logitech G Pro X Superlight 2 mouse", 8919)
-    }
+      "Extra 2": part("Logitech G Pro X Superlight 2 mouse", 8919),
+    },
   },
   {
     id: "gaming-budget",
@@ -59,7 +62,7 @@ export const PRESETS: readonly Preset[] = [
     notes: [
       `Aimed at about 1.000 euros. At ${PRICES_AS_OF} prices it lands a bit above that.`,
       "AM4 has no CPU upgrade path beyond Ryzen 5000.",
-      "The RTX 5060 has 8 GB of VRAM, which some new games exceed at high settings."
+      "The RTX 5060 has 8 GB of VRAM, which some new games exceed at high settings.",
     ],
     parts: {
       CPU: part("AMD Ryzen 5 5600 (boxed, with cooler)", 12631),
@@ -70,8 +73,8 @@ export const PRESETS: readonly Preset[] = [
       Case: part("Montech Air 1000 Lite", 5372),
       "Power Supply": part("be quiet! System Power 11 550W", 5331),
       Cooling: part("AMD Wraith Stealth (in the CPU box)", 0),
-      "Extra 1": part("Logitech G203 Lightsync mouse", 2080)
-    }
+      "Extra 1": part("Logitech G203 Lightsync mouse", 2080),
+    },
   },
   {
     id: "dev-workstation",
@@ -81,7 +84,7 @@ export const PRESETS: readonly Preset[] = [
     notes: [
       "The board has one HDMI output, so use HDMI for the monitor.",
       "Go to 64 GB if you run many VMs or containers.",
-      "Add a graphics card later if you need CUDA or ROCm. Then use a 750 W or larger PSU."
+      "Add a graphics card later if you need CUDA or ROCm. Then use a 750 W or larger PSU.",
     ],
     parts: {
       CPU: part("AMD Ryzen 9 9900X", 30800),
@@ -94,8 +97,8 @@ export const PRESETS: readonly Preset[] = [
       Cooling: part("Thermalright Peerless Assassin 120 SE", 3429),
       Monitor: part("Dell UltraSharp U2725QE 27in 4K", 59190),
       "Extra 1": part("Logitech MX Keys S keyboard", 6499),
-      "Extra 2": part("Logitech MX Master 3S mouse", 6899)
-    }
+      "Extra 2": part("Logitech MX Master 3S mouse", 6899),
+    },
   },
   {
     id: "local-ai",
@@ -105,7 +108,7 @@ export const PRESETS: readonly Preset[] = [
     notes: [
       "The R9700 works with ROCm on Linux. If your tools need CUDA, choose an NVIDIA card instead.",
       "Confirm the power connector of the exact card model against the PSU cable.",
-      "No monitor is included. Use one you already own or run it headless."
+      "No monitor is included. Use one you already own or run it headless.",
     ],
     parts: {
       CPU: part("AMD Ryzen 7 9700X", 22985),
@@ -116,8 +119,8 @@ export const PRESETS: readonly Preset[] = [
       "Storage II": part("Kingston NV3 2TB (model files)", 25490),
       Case: part("Fractal Design North XL TG Dark", 16253),
       "Power Supply": part("be quiet! Pure Power 13 M 850W", 11900),
-      Cooling: part("Thermalright Peerless Assassin 120 SE", 3429)
-    }
+      Cooling: part("Thermalright Peerless Assassin 120 SE", 3429),
+    },
   },
   {
     id: "content-creation",
@@ -126,7 +129,7 @@ export const PRESETS: readonly Preset[] = [
     why: "A fast Intel CPU with a strong media engine, an RTX 5070 Ti for GPU effects and encoding, 64 GB of RAM, and a second SSD for footage. The 4K IPS monitor suits colour work.",
     notes: [
       "Intel's LGA1851 socket is rumoured to be replaced in 2027, so this platform has no upgrade path.",
-      "Add a hardware colour calibrator if colour accuracy matters to you."
+      "Add a hardware colour calibrator if colour accuracy matters to you.",
     ],
     parts: {
       CPU: part("Intel Core Ultra 7 270K Plus", 29387),
@@ -140,8 +143,8 @@ export const PRESETS: readonly Preset[] = [
       Cooling: part("Arctic Liquid Freezer III Pro 360", 6290),
       Monitor: part("Dell UltraSharp U2725QE 27in 4K", 59190),
       "Extra 1": part("Logitech MX Master 3S mouse", 6899),
-      "Extra 2": part("Logitech MX Keys S keyboard", 6499)
-    }
+      "Extra 2": part("Logitech MX Keys S keyboard", 6499),
+    },
   },
   {
     id: "compact-quiet",
@@ -151,7 +154,7 @@ export const PRESETS: readonly Preset[] = [
     notes: [
       `16 GB of DDR5 already costs about 300 euros in ${PRICES_AS_OF}.`,
       "Fits the Fractal Terra: Mini-ITX board, SFX power supply, cooler up to 77 mm.",
-      "No monitor is included."
+      "No monitor is included.",
     ],
     parts: {
       CPU: part("AMD Ryzen 5 9600X", 15490),
@@ -162,9 +165,9 @@ export const PRESETS: readonly Preset[] = [
       Case: part("Fractal Design Terra", 16990),
       "Power Supply": part("be quiet! SFX Power 3 450W", 6345),
       Cooling: part("Noctua NH-L9a-AM5", 4990),
-      "Extra 1": part("Logitech MK295 Silent keyboard and mouse combo", 3499)
-    }
-  }
+      "Extra 1": part("Logitech MK295 Silent keyboard and mouse combo", 3499),
+    },
+  },
 ];
 
 export function getPreset(id: string): Preset | undefined {

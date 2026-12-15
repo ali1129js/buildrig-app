@@ -30,13 +30,13 @@ export function compareBuilds(left: SavedBuild, right: SavedBuild): BuildCompari
       left: leftEntry,
       right: rightEntry,
       deltaCents: rightEntry.priceCents - leftEntry.priceCents,
-      bothEmpty: !isFilled(leftEntry) && !isFilled(rightEntry)
+      bothEmpty: !isFilled(leftEntry) && !isFilled(rightEntry),
     };
   });
   return {
     left,
     right,
     parts,
-    totalDeltaCents: parts.reduce((sum, row) => sum + row.deltaCents, 0)
+    totalDeltaCents: parts.reduce((sum, row) => sum + row.deltaCents, 0),
   };
 }

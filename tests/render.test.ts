@@ -23,7 +23,12 @@ describe("rendering never injects user strings as HTML", () => {
   it("saved cards, including the name", () => {
     const parts = emptyBuild();
     parts.RAM = { model: PAYLOAD, priceCents: 5000 };
-    const state = addBuild(emptyState(), { id: PAYLOAD, name: PAYLOAD.slice(0, 40), savedAt: "2026-01-01T00:00:00Z", parts })!;
+    const state = addBuild(emptyState(), {
+      id: PAYLOAD,
+      name: PAYLOAD.slice(0, 40),
+      savedAt: "2026-01-01T00:00:00Z",
+      parts,
+    })!;
     const container = document.createElement("div");
     const onLoad = vi.fn();
     const onDelete = vi.fn();
@@ -72,7 +77,12 @@ describe("compare two saved builds", () => {
     const b = emptyBuild();
     b.CPU = { model: "Ryzen 7", priceCents: 40000 };
     b.GPU = { model: "RX 7600", priceCents: 30000 };
-    const first = addBuild(emptyState(), { id: "a", name: "Budget", savedAt: "2026-01-01T00:00:00Z", parts: a })!;
+    const first = addBuild(emptyState(), {
+      id: "a",
+      name: "Budget",
+      savedAt: "2026-01-01T00:00:00Z",
+      parts: a,
+    })!;
     return addBuild(first, { id: "b", name: "Turbo", savedAt: "2026-01-02T00:00:00Z", parts: b })!;
   }
 
@@ -103,7 +113,9 @@ describe("compare two saved builds", () => {
     const container = document.createElement("div");
     const onLoad = vi.fn();
     renderCompare(container, state.builds, "a", "b", { onChange: vi.fn(), onLoad });
-    const loadBudget = [...container.querySelectorAll("button")].find((btn) => btn.getAttribute("aria-label") === "Load Budget");
+    const loadBudget = [...container.querySelectorAll("button")].find(
+      (btn) => btn.getAttribute("aria-label") === "Load Budget",
+    );
     expect(loadBudget).toBeDefined();
     loadBudget?.click();
     expect(onLoad).toHaveBeenCalledTimes(1);
@@ -125,10 +137,23 @@ describe("compare two saved builds", () => {
   it("does not inject markup from build names or models", () => {
     const parts = emptyBuild();
     parts.CPU = { model: PAYLOAD, priceCents: 100 };
-    let state = addBuild(emptyState(), { id: "safe-a", name: PAYLOAD.slice(0, 40), savedAt: "2026-01-01T00:00:00Z", parts })!;
-    state = addBuild(state, { id: "safe-b", name: "Other", savedAt: "2026-01-02T00:00:00Z", parts })!;
+    let state = addBuild(emptyState(), {
+      id: "safe-a",
+      name: PAYLOAD.slice(0, 40),
+      savedAt: "2026-01-01T00:00:00Z",
+      parts,
+    })!;
+    state = addBuild(state, {
+      id: "safe-b",
+      name: "Other",
+      savedAt: "2026-01-02T00:00:00Z",
+      parts,
+    })!;
     const container = document.createElement("div");
-    renderCompare(container, state.builds, "safe-a", "safe-b", { onChange: vi.fn(), onLoad: vi.fn() });
+    renderCompare(container, state.builds, "safe-a", "safe-b", {
+      onChange: vi.fn(),
+      onLoad: vi.fn(),
+    });
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector("script")).toBeNull();
     expect(container.textContent).toContain(PAYLOAD.slice(0, 40));

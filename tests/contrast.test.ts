@@ -1,10 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const css = readFileSync(
-  new URL("../src/styles/themes.css", import.meta.url),
-  "utf8",
-);
+const css = readFileSync(new URL("../src/styles/themes.css", import.meta.url), "utf8");
 
 function parseTheme(selector: string): Record<string, string> {
   const start = css.indexOf(selector);
@@ -28,10 +25,7 @@ function luminance(hex: string): number {
 }
 
 export function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [
-    number,
-    number,
-  ];
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
   return (hi + 0.05) / (lo + 0.05);
 }
 
@@ -85,15 +79,11 @@ describe.each(THEMES)("theme %s", (_name, selector) => {
     const bgValue = tokens[bg];
     expect(fgValue, `token ${fg}`).toBeDefined();
     expect(bgValue, `token ${bg}`).toBeDefined();
-    expect(
-      contrast(fgValue as string, bgValue as string),
-    ).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(fgValue as string, bgValue as string)).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each(NON_TEXT_PAIRS)("%s against %s has at least 3:1", (fg, bg) => {
-    expect(
-      contrast(tokens[fg] as string, tokens[bg] as string),
-    ).toBeGreaterThanOrEqual(3);
+    expect(contrast(tokens[fg] as string, tokens[bg] as string)).toBeGreaterThanOrEqual(3);
   });
 });
 

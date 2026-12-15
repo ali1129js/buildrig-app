@@ -10,7 +10,7 @@ export const PARTS = [
   "Cooling",
   "Monitor",
   "Extra 1",
-  "Extra 2"
+  "Extra 2",
 ] as const;
 
 export type PartName = (typeof PARTS)[number];

@@ -45,16 +45,10 @@ describe("naming", () => {
     let state = emptyState();
     state = addBuild(state, input("a"))!;
     state = addBuild(state, input("b"))!;
-    expect(state.builds.map((item) => item.name)).toEqual([
-      "Build 2",
-      "Build 1",
-    ]);
+    expect(state.builds.map((item) => item.name)).toEqual(["Build 2", "Build 1"]);
     state = removeBuild(state, "b");
     state = addBuild(state, input("c"))!;
-    expect(state.builds.map((item) => item.name)).toEqual([
-      "Build 3",
-      "Build 1",
-    ]);
+    expect(state.builds.map((item) => item.name)).toEqual(["Build 3", "Build 1"]);
     state = clearBuilds(state);
     expect(defaultName(state)).toBe("Build 4");
   });
@@ -66,9 +60,7 @@ describe("naming", () => {
   });
 
   it("refuses to save an empty build", () => {
-    expect(
-      addBuild(emptyState(), { ...input("a"), parts: emptyBuild() }),
-    ).toBeNull();
+    expect(addBuild(emptyState(), { ...input("a"), parts: emptyBuild() })).toBeNull();
   });
 });
 
@@ -90,9 +82,7 @@ describe("round trip and validation", () => {
   });
 
   it("returns an empty state for the wrong shape", () => {
-    expect(
-      loadState(memory({ [STORAGE_KEY]: '{"version":1}' })).error,
-    ).not.toBeNull();
+    expect(loadState(memory({ [STORAGE_KEY]: '{"version":1}' })).error).not.toBeNull();
     expect(loadState(memory({ [STORAGE_KEY]: "42" })).error).not.toBeNull();
   });
 
@@ -101,13 +91,7 @@ describe("round trip and validation", () => {
     const raw = JSON.stringify({
       version: 2,
       nextNumber: 5,
-      builds: [
-        good,
-        { id: "bad", name: "x", savedAt: "nope", parts: {} },
-        { id: 5 },
-        null,
-        good,
-      ],
+      builds: [good, { id: "bad", name: "x", savedAt: "nope", parts: {} }, { id: 5 }, null, good],
     });
     const loaded = loadState(memory({ [STORAGE_KEY]: raw }));
     expect(loaded.state.builds).toHaveLength(1);
@@ -141,9 +125,7 @@ describe("round trip and validation", () => {
         parts: { CPU: { model: "x".repeat(61), priceCents: 1 } },
       }),
     ).toBeNull();
-    expect(
-      parseSavedBuild({ ...base, parts: { CPU: { model: 5, priceCents: 1 } } }),
-    ).toBeNull();
+    expect(parseSavedBuild({ ...base, parts: { CPU: { model: 5, priceCents: 1 } } })).toBeNull();
   });
 
   it("ignores unknown part keys and recomputes the total from parts", () => {
@@ -213,9 +195,7 @@ describe("legacy v1 migration", () => {
       },
       "junk",
     ];
-    const loaded = loadState(
-      memory({ [LEGACY_STORAGE_KEY]: JSON.stringify(legacy) }),
-    );
+    const loaded = loadState(memory({ [LEGACY_STORAGE_KEY]: JSON.stringify(legacy) }));
     expect(loaded.state.builds[0]?.parts.CPU.priceCents).toBe(34999);
     expect(loaded.state.builds[0]?.totalCents).toBe(34999);
     expect(loaded.skipped).toBe(1);
@@ -224,9 +204,7 @@ describe("legacy v1 migration", () => {
 
 describe("theme", () => {
   it("uses a stored gloss theme, else the system preference", () => {
-    expect(loadTheme(memory({ [THEME_KEY]: "midnight" }), false)).toBe(
-      "midnight",
-    );
+    expect(loadTheme(memory({ [THEME_KEY]: "midnight" }), false)).toBe("midnight");
     expect(loadTheme(memory({ [THEME_KEY]: "neon" }), false)).toBe("khaki");
     expect(loadTheme(memory(), true)).toBe("graphite");
     expect(loadTheme(memory(), false)).toBe("khaki");
@@ -236,9 +214,7 @@ describe("theme", () => {
     expect(migrateTheme("contrast")).toBe("graphite");
     expect(migrateTheme("light")).toBe("khaki");
     expect(migrateTheme("dark")).toBe("graphite");
-    expect(loadTheme(memory({ [THEME_KEY]: "contrast" }), false)).toBe(
-      "graphite",
-    );
+    expect(loadTheme(memory({ [THEME_KEY]: "contrast" }), false)).toBe("graphite");
     expect(loadTheme(memory({ [THEME_KEY]: "light" }), true)).toBe("khaki");
     expect(loadTheme(memory({ [THEME_KEY]: "dark" }), false)).toBe("graphite");
   });

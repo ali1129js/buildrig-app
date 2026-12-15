@@ -8,7 +8,13 @@ const KEY_PARTS = ["CPU", "GPU", "RAM"] as const;
 /** Shows what a preset is for, why it was chosen, its total and its key parts. */
 export function renderPresetInfo(container: HTMLElement, preset: Preset | undefined): void {
   if (!preset) {
-    container.replaceChildren(el("p", { class: "muted" }, "Choose an example to see what it is for, its key parts and its total."));
+    container.replaceChildren(
+      el(
+        "p",
+        { class: "muted" },
+        "Choose an example to see what it is for, its key parts and its total.",
+      ),
+    );
     return;
   }
   const build = presetToBuild(preset);
@@ -17,7 +23,11 @@ export function renderPresetInfo(container: HTMLElement, preset: Preset | undefi
     const entry = build[part];
     keyParts.append(el("dt", {}, part), el("dd", {}, entry.model));
   }
-  const notes = el("ul", { class: "preset-notes" }, ...preset.notes.map((note) => el("li", {}, note)));
+  const notes = el(
+    "ul",
+    { class: "preset-notes" },
+    ...preset.notes.map((note) => el("li", {}, note)),
+  );
   container.replaceChildren(
     el(
       "div",
@@ -25,14 +35,23 @@ export function renderPresetInfo(container: HTMLElement, preset: Preset | undefi
       el(
         "header",
         {},
-        el("div", {}, el("h4", {}, preset.name), el("p", { class: "preset-purpose" }, preset.purpose)),
-        el("strong", { class: "preset-total", "aria-label": `Total ${formatCents(presetTotalCents(preset))}` }, formatCents(presetTotalCents(preset)))
+        el(
+          "div",
+          {},
+          el("h4", {}, preset.name),
+          el("p", { class: "preset-purpose" }, preset.purpose),
+        ),
+        el(
+          "strong",
+          { class: "preset-total", "aria-label": `Total ${formatCents(presetTotalCents(preset))}` },
+          formatCents(presetTotalCents(preset)),
+        ),
       ),
       el("p", {}, el("strong", {}, "Why: "), preset.why),
       keyParts,
       notes,
-      el("p", { class: "preset-price-note" }, PRICE_NOTE)
-    )
+      el("p", { class: "preset-price-note" }, PRICE_NOTE),
+    ),
   );
 }
 
@@ -44,9 +63,17 @@ export function renderRumours(note: HTMLElement, list: HTMLElement): void {
       const links = el("span", { class: "rumour-sources" }, "Sources: ");
       rumour.sources.forEach((source, index) => {
         if (index > 0) links.append(", ");
-        links.append(el("a", { href: source.url, target: "_blank", rel: "noopener noreferrer" }, source.label));
+        links.append(
+          el("a", { href: source.url, target: "_blank", rel: "noopener noreferrer" }, source.label),
+        );
       });
-      return el("li", { class: "rumour" }, el("strong", {}, rumour.title), el("p", {}, rumour.summary), el("p", { class: "muted" }, links));
-    })
+      return el(
+        "li",
+        { class: "rumour" },
+        el("strong", {}, rumour.title),
+        el("p", {}, rumour.summary),
+        el("p", { class: "muted" }, links),
+      );
+    }),
   );
 }

@@ -1,10 +1,5 @@
 import { emptyBuild, filledParts, totalCents, type Build } from "./build";
-import {
-  MODEL_MAX_LENGTH,
-  NAME_MAX_LENGTH,
-  PARTS,
-  MAX_PRICE_CENTS,
-} from "./parts";
+import { MODEL_MAX_LENGTH, NAME_MAX_LENGTH, PARTS, MAX_PRICE_CENTS } from "./parts";
 
 export const STORAGE_KEY = "buildrig.savedBuilds.v2";
 export const LEGACY_STORAGE_KEY = "buildrig.savedBuilds.v1";
@@ -43,10 +38,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isCents(value: unknown): value is number {
   return (
-    typeof value === "number" &&
-    Number.isInteger(value) &&
-    value >= 0 &&
-    value <= MAX_PRICE_CENTS
+    typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= MAX_PRICE_CENTS
   );
 }
 
@@ -63,8 +55,7 @@ export function parseBuild(value: unknown): Build | null {
     if (raw === undefined) continue;
     if (!isRecord(raw)) return null;
     const { model, priceCents } = raw;
-    if (typeof model !== "string" || model.length > MODEL_MAX_LENGTH)
-      return null;
+    if (typeof model !== "string" || model.length > MODEL_MAX_LENGTH) return null;
     if (!isCents(priceCents)) return null;
     build[part] = { model, priceCents };
   }
@@ -77,23 +68,15 @@ export function parseSavedBuild(value: unknown): SavedBuild | null {
   const { id, name, savedAt } = value;
   if (typeof id !== "string" || id === "" || id.length > 80) return null;
   if (typeof name !== "string" || name.length > NAME_MAX_LENGTH) return null;
-  if (typeof savedAt !== "string" || Number.isNaN(new Date(savedAt).getTime()))
-    return null;
+  if (typeof savedAt !== "string" || Number.isNaN(new Date(savedAt).getTime())) return null;
   const parts = parseBuild(value["parts"]);
   if (!parts) return null;
   return { id, name, savedAt, totalCents: totalCents(parts), parts };
 }
 
 /** Validates a whole stored state. Invalid builds are skipped and counted, duplicates by id dropped. */
-export function parseState(
-  value: unknown,
-): { state: SavedState; skipped: number } | null {
-  if (
-    !isRecord(value) ||
-    value["version"] !== 2 ||
-    !Array.isArray(value["builds"])
-  )
-    return null;
+export function parseState(value: unknown): { state: SavedState; skipped: number } | null {
+  if (!isRecord(value) || value["version"] !== 2 || !Array.isArray(value["builds"])) return null;
   const builds: SavedBuild[] = [];
   const seen = new Set<string>();
   let skipped = 0;
@@ -108,10 +91,7 @@ export function parseState(
   }
   const rawNext = value["nextNumber"];
   const nextNumber =
-    typeof rawNext === "number" &&
-    Number.isInteger(rawNext) &&
-    rawNext >= 1 &&
-    rawNext < 1_000_000
+    typeof rawNext === "number" && Number.isInteger(rawNext) && rawNext >= 1 && rawNext < 1_000_000
       ? rawNext
       : builds.length + 1;
   return {
@@ -128,9 +108,7 @@ export function parseState(
  * Converts the v1 format (prices as euro floats, array at the top level) to the v2 state.
  * Returns null if the value is not an array.
  */
-export function migrateLegacy(
-  value: unknown,
-): { state: SavedState; skipped: number } | null {
+export function migrateLegacy(value: unknown): { state: SavedState; skipped: number } | null {
   if (!Array.isArray(value)) return null;
   const builds: SavedBuild[] = [];
   const seen = new Set<string>();
@@ -157,10 +135,7 @@ function convertLegacyBuild(value: unknown): SavedBuild | null {
     const raw = value["parts"][part];
     if (!isRecord(raw)) continue;
     const euros = Number(raw["price"]);
-    const model =
-      typeof raw["model"] === "string"
-        ? raw["model"].slice(0, MODEL_MAX_LENGTH)
-        : "";
+    const model = typeof raw["model"] === "string" ? raw["model"].slice(0, MODEL_MAX_LENGTH) : "";
     if (!Number.isFinite(euros) || euros < 0) return null;
     parts[part] = {
       model,
@@ -168,9 +143,7 @@ function convertLegacyBuild(value: unknown): SavedBuild | null {
     };
   }
   const name =
-    typeof value["name"] === "string"
-      ? value["name"].slice(0, NAME_MAX_LENGTH)
-      : "Imported build";
+    typeof value["name"] === "string" ? value["name"].slice(0, NAME_MAX_LENGTH) : "Imported build";
   return parseSavedBuild({
     id: value["id"],
     name,
@@ -181,9 +154,7 @@ function convertLegacyBuild(value: unknown): SavedBuild | null {
 
 const UNREADABLE = "Saved builds were unreadable and were ignored.";
 
-function tryParseJson(
-  raw: string,
-): { ok: true; value: unknown } | { ok: false } {
+function tryParseJson(raw: string): { ok: true; value: unknown } | { ok: false } {
   try {
     return { ok: true, value: JSON.parse(raw) as unknown };
   } catch {
@@ -231,8 +202,7 @@ export function saveState(storage: StorageLike, state: SavedState): SaveResult {
   } catch {
     return {
       ok: false,
-      error:
-        "This browser blocked or filled its local storage, so nothing was saved.",
+      error: "This browser blocked or filled its local storage, so nothing was saved.",
     };
   }
 }
@@ -250,13 +220,9 @@ export interface AddInput {
 }
 
 /** Pure: returns a new state with the build added at the top. Returns null if no part is filled. */
-export function addBuild(
-  state: SavedState,
-  input: AddInput,
-): SavedState | null {
+export function addBuild(state: SavedState, input: AddInput): SavedState | null {
   if (filledParts(input.parts).length === 0) return null;
-  const name =
-    input.name.trim().slice(0, NAME_MAX_LENGTH) || defaultName(state);
+  const name = input.name.trim().slice(0, NAME_MAX_LENGTH) || defaultName(state);
   const saved: SavedBuild = {
     id: input.id,
     name,
@@ -290,15 +256,12 @@ const LEGACY_THEMES: Record<string, Theme> = {
 };
 
 export function isTheme(value: unknown): value is Theme {
-  return (
-    typeof value === "string" && (THEMES as readonly string[]).includes(value)
-  );
+  return typeof value === "string" && (THEMES as readonly string[]).includes(value);
 }
 
 export function migrateTheme(value: unknown): Theme | null {
   if (isTheme(value)) return value;
-  if (typeof value === "string" && value in LEGACY_THEMES)
-    return LEGACY_THEMES[value]!;
+  if (typeof value === "string" && value in LEGACY_THEMES) return LEGACY_THEMES[value]!;
   return null;
 }
 

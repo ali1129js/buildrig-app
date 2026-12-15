@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import { filledParts, totalCents } from "../src/lib/build";
 import { formatCents } from "../src/lib/money";
 import { isPartName, MODEL_MAX_LENGTH, MAX_PRICE_CENTS, PARTS } from "../src/lib/parts";
-import { getPreset, PRESETS, PRICES_AS_OF, PRICE_NOTE, presetToBuild, presetTotalCents } from "../src/lib/presets";
+import {
+  getPreset,
+  PRESETS,
+  PRICES_AS_OF,
+  PRICE_NOTE,
+  presetToBuild,
+  presetTotalCents,
+} from "../src/lib/presets";
 import { RUMOURS, RUMOUR_NOTE } from "../src/lib/rumours";
 import { parseBuild } from "../src/lib/storage";
 
@@ -13,7 +20,7 @@ const EXPECTED_TOTALS_CENTS: Record<string, number> = {
   "dev-workstation": 241979,
   "local-ai": 467053,
   "content-creation": 472333,
-  "compact-quiet": 111354
+  "compact-quiet": 111354,
 };
 
 const DASHES = /[\u2013\u2014]/;
@@ -25,30 +32,45 @@ describe("presets", () => {
     expect(new Set(PRESETS.map((p) => p.name)).size).toBe(6);
   });
 
-  it.each(PRESETS.map((p) => [p.id, p] as const))("%s only uses known categories and valid entries", (_id, preset) => {
-    for (const [name, entry] of Object.entries(preset.parts)) {
-      expect(isPartName(name)).toBe(true);
-      expect(entry.model.trim()).not.toBe("");
-      expect(entry.model.length).toBeLessThanOrEqual(MODEL_MAX_LENGTH);
-      expect(Number.isInteger(entry.priceCents)).toBe(true);
-      expect(entry.priceCents).toBeGreaterThanOrEqual(0);
-      expect(entry.priceCents).toBeLessThanOrEqual(MAX_PRICE_CENTS);
-    }
-  });
+  it.each(PRESETS.map((p) => [p.id, p] as const))(
+    "%s only uses known categories and valid entries",
+    (_id, preset) => {
+      for (const [name, entry] of Object.entries(preset.parts)) {
+        expect(isPartName(name)).toBe(true);
+        expect(entry.model.trim()).not.toBe("");
+        expect(entry.model.length).toBeLessThanOrEqual(MODEL_MAX_LENGTH);
+        expect(Number.isInteger(entry.priceCents)).toBe(true);
+        expect(entry.priceCents).toBeGreaterThanOrEqual(0);
+        expect(entry.priceCents).toBeLessThanOrEqual(MAX_PRICE_CENTS);
+      }
+    },
+  );
 
-  it.each(PRESETS.map((p) => [p.id, p] as const))("%s builds a full 12-category build that passes the saved-build validator", (_id, preset) => {
-    const build = presetToBuild(preset);
-    expect(Object.keys(build)).toEqual([...PARTS]);
-    for (const part of PARTS) {
-      expect(Number.isInteger(build[part].priceCents)).toBe(true);
-    }
-    expect(parseBuild(JSON.parse(JSON.stringify(build)))).toEqual(build);
-  });
+  it.each(PRESETS.map((p) => [p.id, p] as const))(
+    "%s builds a full 12-category build that passes the saved-build validator",
+    (_id, preset) => {
+      const build = presetToBuild(preset);
+      expect(Object.keys(build)).toEqual([...PARTS]);
+      for (const part of PARTS) {
+        expect(Number.isInteger(build[part].priceCents)).toBe(true);
+      }
+      expect(parseBuild(JSON.parse(JSON.stringify(build)))).toEqual(build);
+    },
+  );
 
   it.each(PRESETS.map((p) => [p.id, p] as const))("%s fills the core categories", (_id, preset) => {
     const build = presetToBuild(preset);
     const filled = filledParts(build).map((item) => item.part);
-    for (const core of ["CPU", "Motherboard", "RAM", "GPU", "Primary SSD", "Case", "Power Supply", "Cooling"] as const) {
+    for (const core of [
+      "CPU",
+      "Motherboard",
+      "RAM",
+      "GPU",
+      "Primary SSD",
+      "Case",
+      "Power Supply",
+      "Cooling",
+    ] as const) {
       expect(filled).toContain(core);
     }
   });
@@ -80,7 +102,13 @@ describe("presets", () => {
     for (const preset of PRESETS) {
       expect(preset.purpose.length).toBeGreaterThan(5);
       expect(preset.why.length).toBeGreaterThan(20);
-      const text = [preset.name, preset.purpose, preset.why, ...preset.notes, ...Object.values(preset.parts).map((e) => e.model)].join(" ");
+      const text = [
+        preset.name,
+        preset.purpose,
+        preset.why,
+        ...preset.notes,
+        ...Object.values(preset.parts).map((e) => e.model),
+      ].join(" ");
       expect(text).not.toMatch(DASHES);
     }
     expect(PRICE_NOTE).toBe(`Prices as of ${PRICES_AS_OF}, check retailers.`);

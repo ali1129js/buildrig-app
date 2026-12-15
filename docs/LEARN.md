@@ -19,3 +19,9 @@ See `migrateLegacy` and `loadState` in `src/lib/storage.ts`.
 Delete, clear-all, reset, and loading an example over a filled calculator cannot be undone from inside the app. Those actions go through `confirmAction` in `src/ui/confirm.ts`, which opens a native modal `<dialog>`, focuses Cancel first, and resolves true only if the user confirms. Escape or closing the dialog cancels. The rest of the UI stays unchanged until that promise returns true.
 
 See `src/ui/confirm.ts` and the call sites in `src/main.ts`.
+
+## Formatting is checked in CI (BR-07)
+
+The repo had no formatter. Prettier is now a dev dependency, with `.prettierrc.json` (printWidth 100, trailingComma all, the same as the other personal repos), `.prettierignore` for build output and the lockfile, and the scripts `format` and `format:check`. 24 files were formatted once; the diff only changes whitespace, quotes and line breaks, and all 161 tests still pass.
+
+The CI job in `deploy.yml` runs `npm run format:check` right after `npm ci`, so a file that drifts from the style fails CI. Lesson: a formatter is only useful if something checks it. Running the check in CI is what keeps the style from drifting back.

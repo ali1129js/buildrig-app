@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { centsToInputValue, formatCents, formatDeltaCents, parsePriceToCents } from "../src/lib/money";
+import {
+  centsToInputValue,
+  formatCents,
+  formatDeltaCents,
+  parsePriceToCents,
+} from "../src/lib/money";
 
 const NBSP = "\u00a0";
 
@@ -27,7 +32,18 @@ describe("parsePriceToCents", () => {
   });
 
   it("rejects invalid input", () => {
-    for (const bad of ["", "abc", "-5", "1.234", "1,2,3", "1e3", "12345678", "9999999,995", "€5", "Infinity"]) {
+    for (const bad of [
+      "",
+      "abc",
+      "-5",
+      "1.234",
+      "1,2,3",
+      "1e3",
+      "12345678",
+      "9999999,995",
+      "€5",
+      "Infinity",
+    ]) {
       expect(parsePriceToCents(bad)).toBeNull();
     }
   });

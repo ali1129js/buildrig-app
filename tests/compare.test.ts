@@ -3,7 +3,11 @@ import { emptyBuild } from "../src/lib/build";
 import { compareBuilds } from "../src/lib/compare";
 import type { SavedBuild } from "../src/lib/storage";
 
-function saved(id: string, name: string, tweak: (build: ReturnType<typeof emptyBuild>) => void): SavedBuild {
+function saved(
+  id: string,
+  name: string,
+  tweak: (build: ReturnType<typeof emptyBuild>) => void,
+): SavedBuild {
   const parts = emptyBuild();
   tweak(parts);
   const totalCents = Object.values(parts).reduce((sum, entry) => sum + entry.priceCents, 0);
@@ -55,7 +59,11 @@ describe("compareBuilds", () => {
     });
     expect(compareBuilds(cheaper, pricier).totalDeltaCents).toBe(25000);
     expect(compareBuilds(pricier, cheaper).totalDeltaCents).toBe(-25000);
-    expect(compareBuilds(cheaper, pricier).parts.find((row) => row.part === "CPU")!.deltaCents).toBe(25000);
-    expect(compareBuilds(pricier, cheaper).parts.find((row) => row.part === "CPU")!.deltaCents).toBe(-25000);
+    expect(
+      compareBuilds(cheaper, pricier).parts.find((row) => row.part === "CPU")!.deltaCents,
+    ).toBe(25000);
+    expect(
+      compareBuilds(pricier, cheaper).parts.find((row) => row.part === "CPU")!.deltaCents,
+    ).toBe(-25000);
   });
 });

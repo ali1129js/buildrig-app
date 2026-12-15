@@ -6,29 +6,31 @@ import type { ConfirmOptions } from "../ui/confirm";
 
 const partEntrySchema = z.object({
   model: z.string().max(MODEL_MAX_LENGTH),
-  priceCents: z.number().int().min(0).max(MAX_PRICE_CENTS)
+  priceCents: z.number().int().min(0).max(MAX_PRICE_CENTS),
 });
 
 const partsSchema = z.object(
   Object.fromEntries(PARTS.map((part) => [part, partEntrySchema.optional()])) as Record<
     (typeof PARTS)[number],
     z.ZodOptional<typeof partEntrySchema>
-  >
+  >,
 );
 
 const savedBuildSchema = z.object({
   id: z.string().min(1).max(80),
   name: z.string().max(NAME_MAX_LENGTH),
-  savedAt: z.string().refine((value) => !Number.isNaN(new Date(value).getTime()), "savedAt must be a date"),
+  savedAt: z
+    .string()
+    .refine((value) => !Number.isNaN(new Date(value).getTime()), "savedAt must be a date"),
   totalCents: z.number().int().optional(),
-  parts: partsSchema
+  parts: partsSchema,
 });
 
 export const exportFileSchema = z.object({
   version: z.literal(2),
   nextNumber: z.number().int().min(1).lt(1_000_000).optional(),
   exportedAt: z.string().optional(),
-  builds: z.array(savedBuildSchema)
+  builds: z.array(savedBuildSchema),
 });
 
 export const IMPORT_ERROR = "This file is not a valid BuildRig v2 export.";
@@ -54,7 +56,7 @@ function toSavedBuild(value: z.infer<typeof savedBuildSchema>): SavedBuild {
     name: value.name,
     savedAt: value.savedAt,
     totalCents: totalCents(parts),
-    parts
+    parts,
   };
 }
 
@@ -75,11 +77,10 @@ export function parseImport(raw: string): ParseImportResult {
     builds.push(toSavedBuild(item));
   }
   const rawNext = parsed.data.nextNumber;
-  const nextNumber =
-    typeof rawNext === "number" ? rawNext : builds.length + 1;
+  const nextNumber = typeof rawNext === "number" ? rawNext : builds.length + 1;
   return {
     ok: true,
-    state: { version: 2, nextNumber: Math.max(nextNumber, builds.length + 1), builds }
+    state: { version: 2, nextNumber: Math.max(nextNumber, builds.length + 1), builds },
   };
 }
 
@@ -93,7 +94,7 @@ export type ImportApplyResult = {
 export async function applyImport(
   raw: string,
   current: SavedState,
-  confirm: (options: ConfirmOptions) => Promise<boolean>
+  confirm: (options: ConfirmOptions) => Promise<boolean>,
 ): Promise<ImportApplyResult> {
   const parsed = parseImport(raw);
   if (!parsed.ok) {
@@ -104,14 +105,18 @@ export async function applyImport(
   const ok = await confirm({
     title: "Replace saved builds?",
     message: `Import ${incoming} ${incoming === 1 ? "build" : "builds"} and replace the ${existing} currently saved in this browser? This cannot be undone.`,
-    confirmLabel: "Replace builds"
+    confirmLabel: "Replace builds",
   });
   if (!ok) {
-    return { accepted: false, state: current, message: "Import cancelled. Your saved builds are unchanged." };
+    return {
+      accepted: false,
+      state: current,
+      message: "Import cancelled. Your saved builds are unchanged.",
+    };
   }
   return {
     accepted: true,
     state: parsed.state,
-    message: `Imported ${incoming} ${incoming === 1 ? "build" : "builds"}.`
+    message: `Imported ${incoming} ${incoming === 1 ? "build" : "builds"}.`,
   };
 }
