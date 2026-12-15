@@ -261,7 +261,7 @@ export function isTheme(value: unknown): value is Theme {
 
 export function migrateTheme(value: unknown): Theme | null {
   if (isTheme(value)) return value;
-  if (typeof value === "string" && value in LEGACY_THEMES) return LEGACY_THEMES[value]!;
+  if (typeof value === "string" && value in LEGACY_THEMES) return LEGACY_THEMES[value] ?? null;
   return null;
 }
 

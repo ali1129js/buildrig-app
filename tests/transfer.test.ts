@@ -3,6 +3,13 @@ import { emptyBuild } from "../src/lib/build";
 import { addBuild, emptyState } from "../src/lib/storage";
 import { applyImport, exportFilename, parseImport, serializeExport } from "../src/lib/transfer";
 
+// Replaces non-null assertions in tests: a missing value fails the test with a clear message (BR-08).
+function defined<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined)
+    throw new Error("expected a value, got " + String(value));
+  return value;
+}
+
 function filledBuild() {
   const parts = emptyBuild();
   parts.CPU = { model: "Ryzen", priceCents: 34999 };
@@ -10,12 +17,14 @@ function filledBuild() {
 }
 
 function sampleState() {
-  return addBuild(emptyState(), {
-    id: "a",
-    name: "Gaming rig",
-    savedAt: "2026-01-01T10:00:00.000Z",
-    parts: filledBuild(),
-  })!;
+  return defined(
+    addBuild(emptyState(), {
+      id: "a",
+      name: "Gaming rig",
+      savedAt: "2026-01-01T10:00:00.000Z",
+      parts: filledBuild(),
+    }),
+  );
 }
 
 describe("export and import", () => {
@@ -86,12 +95,14 @@ describe("export and import", () => {
 
   it("asks for confirmation before replacing, and cancel leaves the list unchanged", async () => {
     const current = sampleState();
-    const incoming = addBuild(emptyState(), {
-      id: "b",
-      name: "Office",
-      savedAt: "2026-02-01T10:00:00.000Z",
-      parts: filledBuild(),
-    })!;
+    const incoming = defined(
+      addBuild(emptyState(), {
+        id: "b",
+        name: "Office",
+        savedAt: "2026-02-01T10:00:00.000Z",
+        parts: filledBuild(),
+      }),
+    );
     const cancel = vi.fn(async () => false);
     const cancelled = await applyImport(serializeExport(incoming), current, cancel);
     expect(cancel).toHaveBeenCalledTimes(1);

@@ -150,11 +150,12 @@ export function renderCompare(
     return;
   }
 
-  const left = builds.find((item) => item.id === leftId) ?? builds[0]!;
+  const left = builds.find((item) => item.id === leftId) ?? builds.at(0);
   const right =
     builds.find((item) => item.id === rightId) ??
-    builds.find((item) => item.id !== left.id) ??
-    builds[1]!;
+    builds.find((item) => item.id !== left?.id) ??
+    builds.at(1);
+  if (left === undefined || right === undefined) return;
   const cmp = compareBuilds(left, right);
 
   const leftSelect = el("select", {

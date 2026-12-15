@@ -4,6 +4,13 @@ import { emptyBuild } from "../src/lib/build";
 import { addBuild, emptyState } from "../src/lib/storage";
 import { renderCompare, renderNav, renderSavedBuilds, renderTable } from "../src/ui/render";
 
+// Replaces non-null assertions in tests: a missing value fails the test with a clear message (BR-08).
+function defined<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined)
+    throw new Error("expected a value, got " + String(value));
+  return value;
+}
+
 const PAYLOAD = '<img src=x onerror="window.__pwned=1"><script>window.__pwned=1</script>';
 
 describe("rendering never injects user strings as HTML", () => {
@@ -23,12 +30,14 @@ describe("rendering never injects user strings as HTML", () => {
   it("saved cards, including the name", () => {
     const parts = emptyBuild();
     parts.RAM = { model: PAYLOAD, priceCents: 5000 };
-    const state = addBuild(emptyState(), {
-      id: PAYLOAD,
-      name: PAYLOAD.slice(0, 40),
-      savedAt: "2026-01-01T00:00:00Z",
-      parts,
-    })!;
+    const state = defined(
+      addBuild(emptyState(), {
+        id: PAYLOAD,
+        name: PAYLOAD.slice(0, 40),
+        savedAt: "2026-01-01T00:00:00Z",
+        parts,
+      }),
+    );
     const container = document.createElement("div");
     const onLoad = vi.fn();
     const onDelete = vi.fn();
@@ -77,13 +86,17 @@ describe("compare two saved builds", () => {
     const b = emptyBuild();
     b.CPU = { model: "Ryzen 7", priceCents: 40000 };
     b.GPU = { model: "RX 7600", priceCents: 30000 };
-    const first = addBuild(emptyState(), {
-      id: "a",
-      name: "Budget",
-      savedAt: "2026-01-01T00:00:00Z",
-      parts: a,
-    })!;
-    return addBuild(first, { id: "b", name: "Turbo", savedAt: "2026-01-02T00:00:00Z", parts: b })!;
+    const first = defined(
+      addBuild(emptyState(), {
+        id: "a",
+        name: "Budget",
+        savedAt: "2026-01-01T00:00:00Z",
+        parts: a,
+      }),
+    );
+    return defined(
+      addBuild(first, { id: "b", name: "Turbo", savedAt: "2026-01-02T00:00:00Z", parts: b }),
+    );
   }
 
   it("shows each part's model and price plus the total delta, and does not load on pick", () => {
@@ -137,18 +150,22 @@ describe("compare two saved builds", () => {
   it("does not inject markup from build names or models", () => {
     const parts = emptyBuild();
     parts.CPU = { model: PAYLOAD, priceCents: 100 };
-    let state = addBuild(emptyState(), {
-      id: "safe-a",
-      name: PAYLOAD.slice(0, 40),
-      savedAt: "2026-01-01T00:00:00Z",
-      parts,
-    })!;
-    state = addBuild(state, {
-      id: "safe-b",
-      name: "Other",
-      savedAt: "2026-01-02T00:00:00Z",
-      parts,
-    })!;
+    let state = defined(
+      addBuild(emptyState(), {
+        id: "safe-a",
+        name: PAYLOAD.slice(0, 40),
+        savedAt: "2026-01-01T00:00:00Z",
+        parts,
+      }),
+    );
+    state = defined(
+      addBuild(state, {
+        id: "safe-b",
+        name: "Other",
+        savedAt: "2026-01-02T00:00:00Z",
+        parts,
+      }),
+    );
     const container = document.createElement("div");
     renderCompare(container, state.builds, "safe-a", "safe-b", {
       onChange: vi.fn(),

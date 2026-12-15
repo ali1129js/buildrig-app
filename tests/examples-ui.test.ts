@@ -3,10 +3,17 @@ import { describe, expect, it } from "vitest";
 import { PRESETS, PRICE_NOTE } from "../src/lib/presets";
 import { renderPresetInfo, renderRumours } from "../src/ui/examples";
 
+// Replaces non-null assertions in tests: a missing value fails the test with a clear message (BR-08).
+function defined<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined)
+    throw new Error("expected a value, got " + String(value));
+  return value;
+}
+
 describe("example build rendering", () => {
   it("shows purpose, why, total, key parts and the price note", () => {
     const container = document.createElement("div");
-    const preset = PRESETS[0]!;
+    const preset = defined(PRESETS[0]);
     renderPresetInfo(container, preset);
     expect(container.textContent).toContain(preset.name);
     expect(container.textContent).toContain(preset.purpose);

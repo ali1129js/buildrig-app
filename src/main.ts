@@ -107,9 +107,9 @@ function syncCompareIds(): { leftId: string | null; rightId: string | null } {
     compareRightId = null;
     return { leftId: null, rightId: null };
   }
-  if (!compareLeftId || !ids.includes(compareLeftId)) compareLeftId = ids[0]!;
+  if (!compareLeftId || !ids.includes(compareLeftId)) compareLeftId = ids.at(0) ?? null;
   if (!compareRightId || !ids.includes(compareRightId)) {
-    compareRightId = ids.find((id) => id !== compareLeftId) ?? ids[1]!;
+    compareRightId = ids.find((id) => id !== compareLeftId) ?? ids.at(1) ?? null;
   }
   return { leftId: compareLeftId, rightId: compareRightId };
 }

@@ -3,6 +3,13 @@ import { emptyBuild } from "../src/lib/build";
 import { compareBuilds } from "../src/lib/compare";
 import type { SavedBuild } from "../src/lib/storage";
 
+// Replaces non-null assertions in tests: a missing value fails the test with a clear message (BR-08).
+function defined<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined)
+    throw new Error("expected a value, got " + String(value));
+  return value;
+}
+
 function saved(
   id: string,
   name: string,
@@ -39,13 +46,13 @@ describe("compareBuilds", () => {
       p.GPU = { model: "RX 7600", priceCents: 30000 };
     });
     const cmp = compareBuilds(left, right);
-    const gpu = cmp.parts.find((row) => row.part === "GPU")!;
+    const gpu = defined(cmp.parts.find((row) => row.part === "GPU"));
     expect(gpu.left.model).toBe("");
     expect(gpu.left.priceCents).toBe(0);
     expect(gpu.right.model).toBe("RX 7600");
     expect(gpu.deltaCents).toBe(30000);
     expect(gpu.bothEmpty).toBe(false);
-    const caseRow = cmp.parts.find((row) => row.part === "Case")!;
+    const caseRow = defined(cmp.parts.find((row) => row.part === "Case"));
     expect(caseRow.bothEmpty).toBe(true);
     expect(cmp.totalDeltaCents).toBe(30000);
   });
@@ -60,10 +67,10 @@ describe("compareBuilds", () => {
     expect(compareBuilds(cheaper, pricier).totalDeltaCents).toBe(25000);
     expect(compareBuilds(pricier, cheaper).totalDeltaCents).toBe(-25000);
     expect(
-      compareBuilds(cheaper, pricier).parts.find((row) => row.part === "CPU")!.deltaCents,
+      defined(compareBuilds(cheaper, pricier).parts.find((row) => row.part === "CPU")).deltaCents,
     ).toBe(25000);
     expect(
-      compareBuilds(pricier, cheaper).parts.find((row) => row.part === "CPU")!.deltaCents,
+      defined(compareBuilds(pricier, cheaper).parts.find((row) => row.part === "CPU")).deltaCents,
     ).toBe(-25000);
   });
 });

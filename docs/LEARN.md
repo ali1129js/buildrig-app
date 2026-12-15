@@ -25,3 +25,12 @@ See `src/ui/confirm.ts` and the call sites in `src/main.ts`.
 The repo had no formatter. Prettier is now a dev dependency, with `.prettierrc.json` (printWidth 100, trailingComma all, the same as the other personal repos), `.prettierignore` for build output and the lockfile, and the scripts `format` and `format:check`. 24 files were formatted once; the diff only changes whitespace, quotes and line breaks, and all 161 tests still pass.
 
 The CI job in `deploy.yml` runs `npm run format:check` right after `npm ci`, so a file that drifts from the style fails CI. Lesson: a formatter is only useful if something checks it. Running the check in CI is what keeps the style from drifting back.
+
+## Linting in CI (BR-08)
+
+ESLint with `typescript-eslint` (strict) now runs as `npm run lint`, and the CI job in `deploy.yml` runs it after `format:check`. The app is vanilla TypeScript, so there are no React plugins in `eslint.config.js`. TypeScript is 5.9, which `typescript-eslint` supports.
+
+ESLint reported 27 non-null assertions (`!`). None of the rules was switched off:
+
+- In the app code, `LEGACY_THEMES[value]!` became `?? null`, and the `ids[0]!` / `builds[0]!` fallbacks became `ids.at(0)` and `builds.at(0)`, which are typed as possibly undefined. The compare view now returns early if there is no left or right build, which the length check above it already rules out.
+- In the tests, each `!` became a small `defined()` helper that throws a clear error when the value is missing, so a broken assumption still fails the test.

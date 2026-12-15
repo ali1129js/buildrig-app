@@ -19,6 +19,13 @@ import {
   THEME_KEY,
 } from "../src/lib/storage";
 
+// Replaces non-null assertions in tests: a missing value fails the test with a clear message (BR-08).
+function defined<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined)
+    throw new Error("expected a value, got " + String(value));
+  return value;
+}
+
 function memory(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
   return {
@@ -43,18 +50,18 @@ const input = (id: string, name = "") => ({
 describe("naming", () => {
   it("never reuses a default name after deletes", () => {
     let state = emptyState();
-    state = addBuild(state, input("a"))!;
-    state = addBuild(state, input("b"))!;
+    state = defined(addBuild(state, input("a")));
+    state = defined(addBuild(state, input("b")));
     expect(state.builds.map((item) => item.name)).toEqual(["Build 2", "Build 1"]);
     state = removeBuild(state, "b");
-    state = addBuild(state, input("c"))!;
+    state = defined(addBuild(state, input("c")));
     expect(state.builds.map((item) => item.name)).toEqual(["Build 3", "Build 1"]);
     state = clearBuilds(state);
     expect(defaultName(state)).toBe("Build 4");
   });
 
   it("uses a user-entered name and still advances the counter", () => {
-    const state = addBuild(emptyState(), input("a", "  Gaming rig  "))!;
+    const state = defined(addBuild(emptyState(), input("a", "  Gaming rig  ")));
     expect(state.builds[0]?.name).toBe("Gaming rig");
     expect(state.nextNumber).toBe(2);
   });
@@ -67,7 +74,7 @@ describe("naming", () => {
 describe("round trip and validation", () => {
   it("saves and loads", () => {
     const storage = memory();
-    const state = addBuild(emptyState(), input("a"))!;
+    const state = defined(addBuild(emptyState(), input("a")));
     expect(saveState(storage, state)).toEqual({ ok: true });
     const loaded = loadState(storage);
     expect(loaded.error).toBeNull();
@@ -87,7 +94,7 @@ describe("round trip and validation", () => {
   });
 
   it("skips invalid builds but keeps valid ones", () => {
-    const good = addBuild(emptyState(), input("good"))!.builds[0];
+    const good = defined(addBuild(emptyState(), input("good"))).builds[0];
     const raw = JSON.stringify({
       version: 2,
       nextNumber: 5,
@@ -146,7 +153,7 @@ describe("round trip and validation", () => {
   it("keeps hostile strings as plain data", () => {
     const parts = emptyBuild();
     parts.CPU = { model: "<img src=x onerror=alert(1)>", priceCents: 1 };
-    const state = addBuild(emptyState(), { ...input("a"), parts })!;
+    const state = defined(addBuild(emptyState(), { ...input("a"), parts }));
     const storage = memory();
     saveState(storage, state);
     expect(loadState(storage).state.builds[0]?.parts.CPU.model).toBe(

@@ -13,6 +13,13 @@ import {
 import { RUMOURS, RUMOUR_NOTE } from "../src/lib/rumours";
 import { parseBuild } from "../src/lib/storage";
 
+// Replaces non-null assertions in tests: a missing value fails the test with a clear message (BR-08).
+function defined<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined)
+    throw new Error("expected a value, got " + String(value));
+  return value;
+}
+
 /** Totals written down independently of the code, from buildrig-research.md. */
 const EXPECTED_TOTALS_CENTS: Record<string, number> = {
   "gaming-4k": 481436,
@@ -88,11 +95,11 @@ describe("presets", () => {
   it("formats totals as de-DE euros", () => {
     const preset = getPreset("gaming-4k");
     expect(preset).toBeDefined();
-    expect(formatCents(presetTotalCents(preset!)).replace(/\s/g, " ")).toBe("4.814,36 €");
+    expect(formatCents(presetTotalCents(defined(preset))).replace(/\s/g, " ")).toBe("4.814,36 €");
   });
 
   it("presetToBuild returns copies, so editing a build never changes a preset", () => {
-    const preset = getPreset("compact-quiet")!;
+    const preset = defined(getPreset("compact-quiet"));
     const build = presetToBuild(preset);
     build.CPU.priceCents = 1;
     expect(presetToBuild(preset).CPU.priceCents).toBe(15490);

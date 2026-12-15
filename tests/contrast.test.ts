@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
+// Replaces non-null assertions in tests: a missing value fails the test with a clear message (BR-08).
+function defined<T>(value: T | null | undefined): T {
+  if (value === null || value === undefined)
+    throw new Error("expected a value, got " + String(value));
+  return value;
+}
+
 const css = readFileSync(new URL("../src/styles/themes.css", import.meta.url), "utf8");
 
 function parseTheme(selector: string): Record<string, string> {
@@ -89,7 +96,7 @@ describe.each(THEMES)("theme %s", (_name, selector) => {
 
 describe("all themes define the same tokens", () => {
   it("matches the khaki token set", () => {
-    const khaki = Object.keys(parseTheme(THEMES[0]![1])).sort();
+    const khaki = Object.keys(parseTheme(defined(THEMES[0])[1])).sort();
     for (const [, selector] of THEMES.slice(1)) {
       expect(Object.keys(parseTheme(selector)).sort()).toEqual(khaki);
     }
